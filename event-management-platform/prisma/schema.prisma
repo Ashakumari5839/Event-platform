@@ -1,0 +1,116 @@
+// Prisma Schema for Event Management Platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("admins")
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  email       String   @unique
+  phone       String
+  password    String
+  logo        String?
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  events      Event[]
+
+  @@map("organizations")
+}
+
+model Event {
+  id             String           @id @default(cuid())
+  organizationId String
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  slug           String           @unique
+  description    String?
+  startDate      DateTime
+  endDate        DateTime
+  venue          String
+  bannerImage    String?
+  logoImage      String?
+  isPublished    Boolean          @default(false)
+  pageData       Json?            // Landing page configuration
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  formFields     FormField[]
+  ticketCategories TicketCategory[]
+  registrations  Registration[]
+
+  @@index([organizationId])
+  @@index([slug])
+  @@map("events")
+}
+
+model FormField {
+  id         String   @id @default(cuid())
+  eventId    String
+  event      Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  label      String
+  fieldType  String   // text, email, phone, number, textarea, select, radio, checkbox, date
+  isRequired Boolean  @default(false)
+  options    Json?    // For select, radio, checkbox types
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([eventId])
+  @@map("form_fields")
+}
+
+model TicketCategory {
+  id            String         @id @default(cuid())
+  eventId       String
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  quantity      Int
+  remaining     Int
+  startDate     DateTime
+  endDate       DateTime
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  registrations Registration[]
+
+  @@index([eventId])
+  @@map("ticket_categories")
+}
+
+model Registration {
+  id               String         @id @default(cuid())
+  registrationId   String         @unique // User-visible ID like REG-1234567890-ABC
+  eventId          String
+  event            Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketCategoryId String
+  ticketCategory   TicketCategory @relation(fields: [ticketCategoryId], references: [id])
+  formData         Json           // All form responses
+  name             String?        // Extracted from formData
+  email            String?        // Extracted from formData
+  phone            String?        // Extracted from formData
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([eventId])
+  @@index([ticketCategoryId])
+  @@index([registrationId])
+  @@map("registrations")
+}

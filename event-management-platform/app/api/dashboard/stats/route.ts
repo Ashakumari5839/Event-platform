@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
       where: {
         organizationId,
         isPublished: true,
-        date: { gte: new Date() },
+        startDate: { gte: new Date() },
       },
     });
 
@@ -41,14 +41,14 @@ export async function GET(request: NextRequest) {
     const upcomingEvents = await prisma.event.findMany({
       where: {
         organizationId,
-        date: { gte: new Date() },
+        startDate: { gte: new Date() },
       },
       include: {
         _count: {
           select: { registrations: true },
         },
       },
-      orderBy: { date: 'asc' },
+      orderBy: { startDate: 'asc' },
       take: 5,
     });
 
@@ -56,14 +56,14 @@ export async function GET(request: NextRequest) {
     const pastEvents = await prisma.event.findMany({
       where: {
         organizationId,
-        date: { lt: new Date() },
+        startDate: { lt: new Date() },
       },
       include: {
         _count: {
           select: { registrations: true },
         },
       },
-      orderBy: { date: 'desc' },
+      orderBy: { startDate: 'desc' },
       take: 5,
     });
 

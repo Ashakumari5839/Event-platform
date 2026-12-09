@@ -4,8 +4,10 @@ import bcrypt from 'bcryptjs';
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
 export interface TokenPayload {
-  organizationId: string;
+  organizationId?: string;
+  adminId?: string;
   email: string;
+  role?: string;
 }
 
 export function hashPassword(password: string): Promise<string> {

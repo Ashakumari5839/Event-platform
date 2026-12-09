@@ -36,13 +36,13 @@ export async function GET(
     const headers = ['Registration ID', 'Registration Date', 'Ticket Category'];
     
     // Add form field headers
-    event.formFields.forEach(field => {
+    event.formFields.forEach((field: { label: string }) => {
       headers.push(field.label);
     });
 
     const rows = [headers.join(',')];
 
-    registrations.forEach(reg => {
+    registrations.forEach((reg: any) => {
       const row = [
         reg.registrationId,
         new Date(reg.createdAt).toLocaleString(),
@@ -51,7 +51,7 @@ export async function GET(
 
       // Add form data
       const formData = reg.formData as any;
-      event.formFields.forEach(field => {
+      event.formFields.forEach((field: { label: string }) => {
         const value = formData[field.label] || '';
         // Escape commas and quotes
         const escaped = typeof value === 'string' 

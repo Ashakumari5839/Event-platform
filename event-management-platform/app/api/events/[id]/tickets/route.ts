@@ -42,7 +42,7 @@ export async function POST(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
-    const { name, description, quantity } = await request.json();
+    const { name, description, quantity, startDate, endDate } = await request.json();
 
     const category = await prisma.ticketCategory.create({
       data: {
@@ -51,6 +51,8 @@ export async function POST(
         description,
         quantity,
         remaining: quantity,
+        startDate: new Date(startDate),
+        endDate: new Date(endDate),
       },
     });
 

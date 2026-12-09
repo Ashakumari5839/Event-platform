@@ -38,10 +38,10 @@ export async function GET(
       },
     });
 
-    const totalCapacity = categories.reduce((sum, cat) => sum + cat.quantity, 0);
-    const remainingSeats = categories.reduce((sum, cat) => sum + cat.remaining, 0);
+    const totalCapacity = categories.reduce((sum: number, cat: any) => sum + cat.quantity, 0);
+    const remainingSeats = categories.reduce((sum: number, cat: any) => sum + cat.remaining, 0);
 
-    const categoryStats = categories.map(cat => ({
+    const categoryStats = categories.map((cat: any) => ({
       name: cat.name,
       total: cat.quantity,
       registered: cat._count.registrations,

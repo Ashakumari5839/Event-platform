@@ -25,20 +25,6 @@ export async function POST(
       return NextResponse.json({ error: 'Event is not published' }, { status: 400 });
     }
 
-    // Check if registrations are open
-    if (!event.registrationOpen) {
-      return NextResponse.json({ error: 'Registrations are closed' }, { status: 400 });
-    }
-
-    // Check registration dates
-    const now = new Date();
-    if (event.registrationStartDate && now < new Date(event.registrationStartDate)) {
-      return NextResponse.json({ error: 'Registrations have not started yet' }, { status: 400 });
-    }
-    if (event.registrationEndDate && now > new Date(event.registrationEndDate)) {
-      return NextResponse.json({ error: 'Registration period has ended' }, { status: 400 });
-    }
-
     // Get ticket category
     const category = await prisma.ticketCategory.findUnique({
       where: { id: ticketCategoryId },
@@ -46,6 +32,15 @@ export async function POST(
 
     if (!category || category.eventId !== event.id) {
       return NextResponse.json({ error: 'Invalid ticket category' }, { status: 400 });
+    }
+
+    // Check registration dates
+    const now = new Date();
+    if (now < new Date(category.startDate)) {
+      return NextResponse.json({ error: 'Registrations have not started yet' }, { status: 400 });
+    }
+    if (now > new Date(category.endDate)) {
+      return NextResponse.json({ error: 'Registration period has ended' }, { status: 400 });
     }
 
     // Check availability
@@ -62,7 +57,7 @@ export async function POST(
     const phone = formData['Phone'] || formData['phone'] || formData['Phone Number'] || null;
 
     // Create registration and update ticket category in a transaction
-    const registration = await prisma.$transaction(async (tx) => {
+    const registration = await prisma.$transaction(async (tx: any) => {
       // Update ticket category
       await tx.ticketCategory.update({
         where: { id: ticketCategoryId },
@@ -87,12 +82,9 @@ export async function POST(
     if (email) {
       try {
         await sendConfirmationEmail(email, event.name, registrationId, {
-          date: event.date,
-          startTime: event.startTime,
-          endTime: event.endTime,
+          startDate: event.startDate,
+          endDate: event.endDate,
           venue: event.venue,
-          eventType: event.eventType,
-          organizerEmail: event.organizerEmail,
         });
       } catch (emailError) {
         console.error('Error sending confirmation email:', emailError);

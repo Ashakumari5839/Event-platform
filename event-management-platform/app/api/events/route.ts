@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     }
 
     const payload = verifyToken(token);
-    if (!payload) {
+    if (!payload || !payload.organizationId) {
       return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
     }
 
@@ -73,18 +73,12 @@ export async function POST(request: NextRequest) {
         slug,
         name,
         description,
-        category,
-        date: new Date(date),
-        startTime,
-        endTime,
+        startDate: new Date(date),
+        endDate: new Date(date),
         venue,
-        eventType,
-        organizerName,
-        organizerEmail,
-        organizerPhone,
-        banner: bannerPath,
-        logo: logoPath,
-        organizationId: payload.organizationId,
+        bannerImage: bannerPath,
+        logoImage: logoPath,
+        organizationId: payload.organizationId!,
         pageData: {
           sections: [],
           colors: { primary: '#7c3aed', secondary: '#3b82f6' },

@@ -44,8 +44,8 @@ export async function POST(
     const logoFile = formData.get('logo') as File | null;
 
     // Handle file uploads
-    let bannerPath = event.banner;
-    let logoPath = event.logo;
+    let bannerPath = event.bannerImage;
+    let logoPath = event.logoImage;
 
     if (bannerFile) {
       const bytes = await bannerFile.arrayBuffer();
@@ -73,17 +73,11 @@ export async function POST(
       data: {
         name,
         description,
-        category,
-        date: new Date(date),
-        startTime,
-        endTime,
+        startDate: new Date(date),
+        endDate: new Date(date),
         venue,
-        eventType,
-        organizerName,
-        organizerEmail,
-        organizerPhone,
-        banner: bannerPath,
-        logo: logoPath,
+        bannerImage: bannerPath,
+        logoImage: logoPath,
       },
     });
 
